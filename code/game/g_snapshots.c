@@ -197,7 +197,7 @@ int GetEntVisibilityForPlayer(int clientNum, int entNum, gentity_t* other, mvsha
 
 	gentity_t* ent = g_entities + clientNum;
 	gclient_t* cl = ent->client;
-	qboolean	canSeeTASClients = (cl->sess.solo == SOLO_SHOWALL || cl->pers.isHeadlessClient || (cl->pers.ttClientFlags & TTFLAGS_CLIENT_SHOWALLPLAYERSINCLUDINGMLBOTS));
+	qboolean	canSeeTASClients = CANSEEALLCLIENTS(cl);
 	//int followedClientNum = (cl->sess.spectatorState == SPECTATOR_FOLLOW && cl->sess.spectatorClient >= 0 && cl->sess.spectatorClient < MAX_CLIENTS) ? cl->sess.spectatorClient : clientNum;
 	int followedClientNum = cl->ps.clientNum; // is this simplification ok? should be, right? we are at snapshot creation stage, this is all that really matters?
 	gentity_t* followedEnt = g_entities + followedClientNum;
@@ -258,7 +258,7 @@ static void PlayerSnapshotUpdateEntityVis() {
 		
 		// set up some vars for the check
 		cl = ent->client;
-		canSeeTASClients = (cl->sess.solo == SOLO_SHOWALL || cl->pers.isHeadlessClient || (cl->pers.ttClientFlags & TTFLAGS_CLIENT_SHOWALLPLAYERSINCLUDINGMLBOTS));
+		canSeeTASClients = CANSEEALLCLIENTS(cl);
 		//int followedClientNum = (cl->sess.spectatorState == SPECTATOR_FOLLOW && cl->sess.spectatorClient >= 0 && cl->sess.spectatorClient < MAX_CLIENTS) ? cl->sess.spectatorClient : clientNum;
 		followedClientNum = cl->ps.clientNum; // is this simplification ok? should be, right? we are at snapshot creation stage, this is all that really matters?
 		followedEnt = g_entities + followedClientNum;
