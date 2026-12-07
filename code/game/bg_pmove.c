@@ -3349,6 +3349,7 @@ static void PM_CrashLand( void ) {
 	den =  b * b - 4 * a * c;
 	if ( den < 0 ) {
 		pm->ps->inAirAnim = qfalse;
+		Com_Printf("inairanim qfalse (PM_CrashLand den < 0)\n");
 		return;
 	}
 	t = (-b - sqrtf( den ) ) / ( 2 * a );
@@ -3366,12 +3367,16 @@ static void PM_CrashLand( void ) {
 	{ //only play a land animation if we transitioned into an in-air animation while off the ground
 		if (!BG_SaberInSpecial(pm->ps->saberMove))
 		{
+			Com_Printf("crashland set land\n");
 			if ( pm->ps->pm_flags & PMF_BACKWARDS_JUMP ) {
 				PM_ForceLegsAnim( BOTH_LANDBACK1 );
 			} else {
 				PM_ForceLegsAnim( BOTH_LAND1 );
 			}
 		}
+	}
+	else {
+		Com_Printf("crashland land skipped (inroll %d inairanim %d)\n", BG_InRoll(pm->ps, pm->ps->legsAnim), pm->ps->inAirAnim);
 	}
 
 	if (pm->ps->weapon != WP_SABER)
@@ -3409,6 +3414,7 @@ static void PM_CrashLand( void ) {
 	}
 
 	pm->ps->inAirAnim = qfalse;
+	Com_Printf("inairanim qfalse (crashland)\n");
 
 	// never take falling damage if completely underwater
 	if ( pm->waterlevel == 3 ) {
@@ -3424,6 +3430,7 @@ static void PM_CrashLand( void ) {
 	}
 
 	if ( delta < 1 ) {
+		Com_Printf("early exit (crashland)\n");
 		return;
 	}
 
@@ -3451,6 +3458,9 @@ static void PM_CrashLand( void ) {
 				PM_SetAnim(SETANIM_BOTH,anim,SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD, 150);
 				didRoll = qtrue;
 			}
+		}
+		else {
+			Com_Printf("delta < 2 (crashland)\n");
 		}
 	}
 
@@ -3633,6 +3643,7 @@ static void PM_GroundTraceMissed( void ) {
 			}
 
 			pm->ps->inAirAnim = qtrue;
+			Com_Printf("inairanim qtrue (groundtracemissed -64 trace choke)\n");
 		}
 	}
 	else if (!pm->ps->inAirAnim)
@@ -3646,6 +3657,7 @@ static void PM_GroundTraceMissed( void ) {
 		if ( trace.fraction == 1.0 || pm->ps->pm_type == PM_FLOAT )
 		{
 			pm->ps->inAirAnim = qtrue;
+			Com_Printf("inairanim qtrue (groundtracemissed -64 trace)\n");
 		}
 	}
 
@@ -3654,6 +3666,7 @@ static void PM_GroundTraceMissed( void ) {
 	  //off of something it won't replay the roll anim unless we switch it off in the air. This fixes that.
 		PM_SetAnim(SETANIM_BOTH,BOTH_INAIR1,SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD, 150);
 		pm->ps->inAirAnim = qtrue;
+		Com_Printf("inairanim qtrue (groundtracemissed PM_InRollComplete)\n");
 	}
 
 	PM_SetGroundEntityNum(ENTITYNUM_NONE);
