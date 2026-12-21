@@ -860,6 +860,7 @@ vmCvar_t cg_snapHudFps;
 //snaphud end
 
 vmCvar_t	cg_autoFollow;
+vmCvar_t	cg_autoFollowTeam;
 vmCvar_t	cg_autoFollowUnfollowAFKDelay;
 vmCvar_t	cg_autoFollowUnfollowAFKReDelay;
 vmCvar_t	cg_autoFollowUnfollowAFKSwitchBackDelay;
@@ -1018,6 +1019,7 @@ static cvarTable_t cvarTable[] = { // bk001129
 	//snaphud end
 
 	{ &cg_autoFollow, "cg_autoFollow", "0", CVAR_ARCHIVE },
+	{ &cg_autoFollowTeam, "cg_autoFollowTeam", "0", CVAR_TEMP },
 	{ &cg_autoFollowUnfollowAFKDelay, "cg_autoFollowUnfollowAFKDelay", "300", CVAR_ARCHIVE },
 	{ &cg_autoFollowUnfollowAFKReDelay, "cg_autoFollowUnfollowAFKReDelay", "10", CVAR_ARCHIVE },
 	{ &cg_autoFollowUnfollowAFKSwitchBackDelay, "cg_autoFollowUnfollowAFKSwitchBackDelay", "600", CVAR_ARCHIVE },

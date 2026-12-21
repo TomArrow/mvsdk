@@ -1699,6 +1699,17 @@ static void CG_AutoFollow() {
 		return;
 	}
 
+	if (cg_autoFollowTeam.integer) {
+		switch (cg_autoFollowTeam.integer) {
+		case 1:
+			cg.autoFollowState = AUTOFOLLOW_RED;
+			break;
+		case 2:
+			cg.autoFollowState = AUTOFOLLOW_BLUE;
+			break;
+		}
+	}
+
 	currentClientAfk = ((cgs.afkInfo[cg.snap->ps.clientNum].lastMovementDirChange + cg_autoFollowUnfollowAFKDelay.integer*1000) < cg.time) && ((cgs.afkInfo[cg.snap->ps.clientNum].lastNotSeen + cg_autoFollowUnfollowAFKReDelay.integer * 1000) < cg.time);
 
 	timePassedSinceFlagStateChange = (cg.time - cgs.anyFlagLastChange) > 2000;
@@ -1737,7 +1748,7 @@ static void CG_AutoFollow() {
 			) {
 			followStateChangeTimeout = 2000; // If the flag is at base, follow the other flag instead, or wait less time to follow the other flag
 		}
-		if (cg.time < cg.lastAutoFollowStateChange || (cg.time - cg.lastAutoFollowStateChange) > followStateChangeTimeout) {
+		if (!cg_autoFollowTeam.integer && ( cg.time < cg.lastAutoFollowStateChange || (cg.time - cg.lastAutoFollowStateChange) > followStateChangeTimeout )) {
 			if (timePassedSinceFlagStateChange) {
 				// Don't change auto follow state immediately after the flag changes its state, don't wanna hectically flip around while
 				// lots of stuff is going on.

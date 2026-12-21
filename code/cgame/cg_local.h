@@ -2157,6 +2157,7 @@ extern	vmCvar_t		cg_snapHudFps;
 //snaphud end
 
 extern	vmCvar_t		cg_autoFollow;
+extern	vmCvar_t		cg_autoFollowTeam;
 extern	vmCvar_t		cg_autoFollowUnfollowAFKDelay;
 extern	vmCvar_t		cg_autoFollowUnfollowAFKReDelay;
 extern	vmCvar_t		cg_autoFollowUnfollowAFKSwitchBackDelay;
