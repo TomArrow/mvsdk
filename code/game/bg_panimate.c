@@ -184,6 +184,27 @@ qboolean BG_SaberInSpecial( int move )
 	return qfalse;
 }
 
+qboolean BG_SaberUnblockable( int move )
+{
+	switch( move )
+	{
+	case LS_A_BACK:
+	case LS_A_BACK_CR:
+	case LS_A_BACKSTAB:
+	case LS_A_JUMP_T__B_:
+		return qtrue;
+	case LS_A_LUNGE:
+	case LS_A_FLIP_STAB:
+	case LS_A_FLIP_SLASH:
+	case LS_JUMPATTACK_ARIAL_LEFT: // jka cartwheel
+	case LS_JUMPATTACK_ARIAL_RIGHT: // jka cartwheel
+		if (jk2gameplay != VERSION_1_02) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
 qboolean BG_SaberInIdle( int move )
 {
 	switch ( move )

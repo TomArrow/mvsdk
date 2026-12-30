@@ -2002,6 +2002,7 @@ extern	vmCvar_t	g_saberLocking;
 extern	vmCvar_t	g_saberLockFactor;
 extern	vmCvar_t	g_saberTraceSaberFirst;
 extern	vmCvar_t	g_saberFixOffensiveParries;
+extern	vmCvar_t	g_saberUnblockableSpecials;
 
 extern	vmCvar_t	g_modes;
 extern	vmCvar_t	g_modesDefault;

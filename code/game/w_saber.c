@@ -1587,11 +1587,23 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 	int attackStr = 0;
 	qboolean idleDamage = qfalse;
 	qboolean didHit = qfalse;
+	int lightsaberContents = CONTENTS_LIGHTSABER;
 	int nowTime = LEVELTIME(self->client);
 
 	if (self->client->ps.saberHolstered)
 	{
 		return qfalse;
+	}
+	
+	if (self->client->ps.saberMove == LS_A_BACK ||
+		self->client->ps.saberMove == LS_A_BACK_CR ||
+		self->client->ps.saberMove == LS_A_BACKSTAB ||
+		self->client->ps.saberMove == LS_A_JUMP_T__B_)
+	{
+		if (g_saberUnblockableSpecials.integer >= 1) {
+			// don't trace against lightsabers (non-vanilla extension) if we cannot be blocked
+			lightsaberContents = 0;
+		}
 	}
 
 	if (doInterpolate)
@@ -1619,7 +1631,7 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 
 		//G_TestLine(oldSaberEnd, saberEnd, 0x0000ff, 50);
 
-		JP_Trace(&tr, saberEnd, NULL, NULL, saberStart, self->s.number, (MASK_PLAYERSOLID|CONTENTS_LIGHTSABER));
+		JP_Trace(&tr, saberEnd, NULL, NULL, saberStart, self->s.number, (MASK_PLAYERSOLID|lightsaberContents));
 
 		trDif++;
 
@@ -1644,7 +1656,7 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 
 			//G_TestLine(oldSaberEnd, saberEnd, 0x0000ff, 50);
 
-			JP_Trace(&tr, saberEnd, NULL, NULL, saberStart, self->s.number, (MASK_PLAYERSOLID|CONTENTS_LIGHTSABER));
+			JP_Trace(&tr, saberEnd, NULL, NULL, saberStart, self->s.number, (MASK_PLAYERSOLID|lightsaberContents));
 
 			traceTests++;
 			trDif += 8;
@@ -1652,7 +1664,7 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 	}
 	else
 	{
-		JP_Trace(&tr, saberStart, NULL, NULL, saberEnd, self->s.number, (MASK_PLAYERSOLID|CONTENTS_LIGHTSABER));
+		JP_Trace(&tr, saberStart, NULL, NULL, saberEnd, self->s.number, (MASK_PLAYERSOLID|lightsaberContents));
 	}
 
 	if (SaberAttacking(self) &&
@@ -1703,6 +1715,7 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 	{
 		gentity_t *te;
 		qboolean unblockable = qfalse;
+		qboolean otherUnblockable = qfalse;
 
 		if (idleDamage &&
 			g_entities[tr.entityNum].client &&
@@ -1733,7 +1746,9 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 			self->client->ps.saberMove == LS_A_BACKSTAB ||
 			self->client->ps.saberMove == LS_A_JUMP_T__B_)
 		{
-			unblockable = qtrue;
+			if (g_saberUnblockableSpecials.integer >= 0) {
+				unblockable = qtrue;
+			}
 			if (self->client->ps.saberMove == LS_A_JUMP_T__B_)
 			{ //do extra damage for special unblockables
 				dmg += 40;
@@ -1742,6 +1757,17 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 			{
 				dmg += 20;
 			}
+		}
+
+		if (g_saberUnblockableSpecials.integer >= 1 &&
+			g_entities[tr.entityNum].inuse &&
+			g_entities[tr.entityNum].client &&
+			(g_entities[tr.entityNum].client->ps.saberMove == LS_A_BACK ||
+				g_entities[tr.entityNum].client->ps.saberMove == LS_A_BACK_CR ||
+				g_entities[tr.entityNum].client->ps.saberMove == LS_A_BACKSTAB ||
+				g_entities[tr.entityNum].client->ps.saberMove == LS_A_JUMP_T__B_))
+		{
+			otherUnblockable = qtrue;
 		}
 
 		if (g_entities[tr.entityNum].client && !unblockable && WP_SaberCanBlock(&g_entities[tr.entityNum], tr.endpos, 0, MOD_SABER, qfalse, attackStr))
@@ -1753,7 +1779,7 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 			VectorCopy(tr.plane.normal, te->s.angles);
 			te->s.eventParm = 1;
 
-			if (dmg > 5)
+			if (dmg > 5 && !otherUnblockable)
 			{
 				if ((g_entities[tr.entityNum].client->ps.fd.forcePowerLevel[FP_SABERATTACK] - self->client->ps.fd.forcePowerLevel[FP_SABERATTACK]) > 1 &&
 					Q_irand(1, 10, qfalse, 5) < 9) //used to be < 7
@@ -1791,7 +1817,7 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 			}
 			self->client->ps.saberAttackWound = nowTime + 300;
 
-			if (self->client->ps.fd.saberAnimLevel >= FORCE_LEVEL_3 && dmg > 5 && g_entities[tr.entityNum].client->ps.saberMove != LS_READY && g_entities[tr.entityNum].client->ps.saberMove != LS_NONE)
+			if (!otherUnblockable && self->client->ps.fd.saberAnimLevel >= FORCE_LEVEL_3 && dmg > 5 && g_entities[tr.entityNum].client->ps.saberMove != LS_READY && g_entities[tr.entityNum].client->ps.saberMove != LS_NONE)
 			{
 				g_entities[tr.entityNum].client->ps.weaponTime = 0;
 				g_entities[tr.entityNum].client->ps.weaponstate = WEAPON_READY;
@@ -1881,6 +1907,17 @@ qboolean CheckSaberDamage_1_02(gentity_t *self, vec3_t saberStart, vec3_t saberE
 			otherOwner->client &&
 			OnSameTeam(self, otherOwner) &&
 			!g_friendlySaber.integer)
+		{
+			return qfalse;
+		}
+		if (g_saberUnblockableSpecials.integer >= 1 &&
+			otherOwner &&
+			otherOwner->inuse &&
+			otherOwner->client &&
+			(otherOwner->client->ps.saberMove == LS_A_BACK ||
+				otherOwner->client->ps.saberMove == LS_A_BACK_CR ||
+				otherOwner->client->ps.saberMove == LS_A_BACKSTAB ||
+				otherOwner->client->ps.saberMove == LS_A_JUMP_T__B_))
 		{
 			return qfalse;
 		}
@@ -2035,6 +2072,10 @@ qboolean CheckSaberDamage(gentity_t *self, vec3_t saberStart, vec3_t saberEnd, q
 	if (self->client->ps.saberHolstered)
 	{
 		return qfalse;
+	}
+
+	if (g_saberUnblockableSpecials.integer >= 1 && BG_SaberInSpecial(self->client->ps.saberMove)) {
+		trMask &= ~CONTENTS_LIGHTSABER;
 	}
 
 	memset (&tr, 0, sizeof(tr)); //make the compiler happy
@@ -2222,7 +2263,9 @@ qboolean CheckSaberDamage(gentity_t *self, vec3_t saberStart, vec3_t saberEnd, q
 	{
 		qboolean inBackAttack = G_SaberInBackAttack(self->client->ps.saberMove);
 
-		unblockable = qtrue;
+		if (g_saberUnblockableSpecials.integer >= 0) {
+			unblockable = qtrue;
+		}
 		self->client->ps.saberBlocked = 0;
 
 		if (!inBackAttack || jk2gameplay != VERSION_1_04)
@@ -2432,6 +2475,15 @@ qboolean CheckSaberDamage(gentity_t *self, vec3_t saberStart, vec3_t saberEnd, q
 			return qfalse;
 		}
 
+		if (g_saberUnblockableSpecials.integer >= 1 &&
+			otherOwner &&
+			otherOwner->inuse &&
+			otherOwner->client &&
+			BG_SaberInSpecial(otherOwner->client->ps.saberMove))
+		{
+			return qfalse;
+		}
+
 		if (otherOwner && otherOwner->client &&
 			otherOwner->client->ps.duelInProgress &&
 			otherOwner->client->ps.duelIndex != self->s.number)
@@ -2503,7 +2555,9 @@ blockStuff:
 
 		if (BG_SaberInSpecial(otherOwner->client->ps.saberMove))
 		{
-			otherUnblockable = qtrue;
+			if (g_saberUnblockableSpecials.integer >= 0) {
+				otherUnblockable = qtrue;
+			}
 			otherOwner->client->ps.saberBlocked = 0;
 		}
 
@@ -2793,6 +2847,7 @@ qboolean CheckThrownSaberDamaged(gentity_t *saberent, gentity_t *saberOwner, gen
 	float veclen;
 	gentity_t *te;
 	int nowTime = LEVELTIME(saberOwner->client);
+	qboolean targetUnblockable = qfalse;
 
 	if (saberOwner && saberOwner->client && saberOwner->client->ps.saberAttackWound > nowTime)
 	{
@@ -2801,6 +2856,10 @@ qboolean CheckThrownSaberDamaged(gentity_t *saberent, gentity_t *saberOwner, gen
 
 	if (ent->client && ent->inuse && (saberOwner->client->sess.raceMode || ent->client->sess.raceMode || ent->client->sess.mode != saberOwner->client->sess.mode)) {
 		return qfalse;
+	}
+
+	if (g_saberUnblockableSpecials.integer >= 1 && ent->client && BG_SaberUnblockable(ent->client->ps.saberMove)) {
+		targetUnblockable = qtrue;
 	}
 
 	if (ent && ent->client && ent->inuse && saberOwner && ent->s.number != saberOwner->s.number &&
@@ -4081,6 +4140,11 @@ void WP_SaberBlockNonRandom( gentity_t *self, vec3_t hitloc, qboolean missileBlo
 	float rightdot;
 	float zdiff;
 
+	if (g_saberUnblockableSpecials.integer >= 1 && BG_SaberUnblockable(self->client->ps.saberMove)) {
+		// we don't wanna block this player's current animation, he's unblockable (non-vanilla extension)
+		return;
+	}
+
 	VectorCopy(self->client->ps.origin, clEye);
 	clEye[2] += self->client->ps.viewheight;
 
@@ -4233,7 +4297,6 @@ int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolea
 	{
 		return 0;
 	}
-
 	if (attackStr == 8)
 	{
 		attackStr = 0;
@@ -4399,7 +4462,7 @@ int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolea
 		return 0;
 	}
 
-	if (projectile || jk2gameplay == VERSION_1_02)
+	if ((projectile || jk2gameplay == VERSION_1_02))
 	{
 		WP_SaberBlockNonRandom(self, point, projectile);
 	}
