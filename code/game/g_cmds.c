@@ -5834,22 +5834,27 @@ const char* FormatClientAge(gclient_t* cl, unsigned int unixTime) {
 	int num;
 	static char retVal[12];
 	retVal[0] = '\0';
-	if (cl->pers.mvVersion) {
-		num = unixTime - cl->pers.mvVersion->unixtime;
-		num /= 86400;
-		Q_strcat(retVal, sizeof(retVal), miniva("%id", num));
+	if (cl->pers.nwh.flag) {
+		Com_sprintf(retVal, sizeof(retVal),"NWH:%c%c%c",cl->pers.nwh.jk2mv ? 'y' : 'n', cl->pers.nwh.mvsdk ? 'y' : 'n', cl->pers.nwh.uid ? 'y' : 'n');
 	}
 	else {
-		Q_strcat(retVal, sizeof(retVal), "-");
-	}
-	Q_strcat(retVal, sizeof(retVal), "/");
-	if (cl->pers.mvsdkVersion) {
-		num = unixTime - cl->pers.mvsdkVersion->unixtime;
-		num /= 86400;
-		Q_strcat(retVal, sizeof(retVal), miniva("%id", num));
-	}
-	else {
-		Q_strcat(retVal, sizeof(retVal), "-");
+		if (cl->pers.mvVersion) {
+			num = unixTime - cl->pers.mvVersion->unixtime;
+			num /= 86400;
+			Q_strcat(retVal, sizeof(retVal), miniva("%id", num));
+		}
+		else {
+			Q_strcat(retVal, sizeof(retVal), "-");
+		}
+		Q_strcat(retVal, sizeof(retVal), "/");
+		if (cl->pers.mvsdkVersion) {
+			num = unixTime - cl->pers.mvsdkVersion->unixtime;
+			num /= 86400;
+			Q_strcat(retVal, sizeof(retVal), miniva("%id", num));
+		}
+		else {
+			Q_strcat(retVal, sizeof(retVal), "-");
+		}
 	}
 	return retVal;
 }

@@ -2162,6 +2162,45 @@ void ClientUserinfoChanged( int clientNum ) {
 		client->pers.mvsdkVersion = G_FindGitRevision(s,&mvsdkHistory);
 	}
 
+	memset(&client->pers.nwh, 0, sizeof(client->pers.nwh));
+	s = Info_ValueForKey( userinfo, "nwh" );
+	if (atoi(s)) {
+		const char uid_format[] = "hhhhhhhh-hhhhhhhh-hhhh";
+		const int uidlen = sizeof(uid_format)-1;
+		client->pers.nwh.flag = qtrue;
+		s = Info_ValueForKey(userinfo, "JK2MV");
+		client->pers.nwh.jk2mv = !!strstr(s,"NWH");
+		s = Info_ValueForKey(userinfo, "ui_MVSDK");
+		client->pers.nwh.mvsdk = !!strstr(s,"NWHSDK");
+		if (client->pers.nwh.mvsdk) {
+			s = Info_ValueForKey(userinfo, "cg_MVSDK");
+			client->pers.nwh.mvsdk = !!strstr(s, "NWHSDK");
+		}
+		s = Info_ValueForKey(userinfo, "nwh_uid");
+		if (uidlen == strlen(s)) {
+			for (i = 0; i < uidlen; i++) {
+				if (uid_format[i] == 'h') {
+					if ((s[i] < '0' || s[i] > '9') && (s[i] < 'a' || s[i] > 'f')) {
+						break;
+					}
+				}
+				else if (uid_format[i] == 'd') {
+					if (s[i] < '0' || s[i] > '9') {
+						break;
+					}
+				}
+				else {
+					if (uid_format[i] != s[i]) {
+						break;
+					}
+				}
+			}
+			if (i == uidlen) {
+				client->pers.nwh.uid = qtrue;
+			}
+		}
+	}
+
 	// check for local client
 	s = Info_ValueForKey( userinfo, "ip" );
 	if ( !strcmp( s, "localhost" ) ) {
