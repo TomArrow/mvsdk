@@ -2031,6 +2031,14 @@ void touchLaserTrap( gentity_t *ent, gentity_t *other, trace_t *trace )
 	}
 }
 
+void laserTrapThink(gentity_t* ent);
+void touchLaserTrapTripWire( gentity_t *ent, gentity_t *other, trace_t *trace )
+{
+	if (g_mineCollisionFix.integer >= 2 && other && other->s.number < 1022 && other->client ) {
+		laserTrapThink(ent); // do the think now early.
+	}
+}
+
 void laserTrapThink ( gentity_t *ent )
 {
 	gentity_t	*traceEnt;
@@ -2047,7 +2055,7 @@ void laserTrapThink ( gentity_t *ent )
 		ent->s.eFlags |= EF_FIRING;
 	}
 	ent->think = laserTrapThink;
-	ent->nextthink = level.time + FRAMETIME;
+	ent->nextthink = level.time + (g_mineCollisionFix.integer >= 1 ? 1 : FRAMETIME);
 
 	// Find the main impact point
 	VectorMA ( ent->s.pos.trBase, 1024, ent->movedir, end );
@@ -2063,6 +2071,24 @@ void laserTrapThink ( gentity_t *ent )
 		ent->touch = 0;
 		ent->nextthink = level.time + LT_DELAY_TIME;
 		ent->think = laserTrapExplode;
+		return;
+	}
+
+	if (g_mineCollisionFix.integer >= 2) {
+
+		// this was just an idea to expand the hitbox to have more high update timer hits on the trip laser itself, however
+		// that would mess with the mines being shootable/damagable. we would be able to damage them from anywhere. so put this idea on hold.
+		/*if (traceEnt->number == ENTITYNUM_WORLD) {
+			vec3_t targetPosRelative;
+			int i;
+			VectorSubtract(tr.endpos, ent->r.currentOrigin, targetPosRelative);
+			for (i = 0; i < 3; i++) {
+				ent->r.mins[i] = min(ent->r.mins[i], targetPosRelative[i]);
+				ent->r.maxs[i] = min(ent->r.maxs[i], targetPosRelative[i]);
+			}
+			trap_LinkEntity(ent);
+		}*/
+		ent->touch = touchLaserTrapTripWire;
 	}
 }
 
@@ -2141,7 +2167,7 @@ void CreateLaserTrap( gentity_t *laserTrap, vec3_t start, gentity_t *owner )
 	laserTrap->r.svFlags = SVF_USE_CURRENT_ORIGIN;
 	laserTrap->s.weapon = WP_TRIP_MINE;
 	laserTrap->s.pos.trType = TR_GRAVITY;
-	laserTrap->r.contents = MASK_SHOT;
+	laserTrap->r.contents = MASK_SHOT | (g_mineCollisionFix.integer >= 2 ? CONTENTS_TRIGGER : 0);
 	laserTrap->parent = owner;
 	//laserTrap->activator = owner;
 	G_SetActivator(laserTrap, owner);
