@@ -208,6 +208,7 @@ vmCvar_t	g_timescale;
 vmCvar_t	g_sv_fps;
 vmCvar_t	g_sv_gameFps;
 vmCvar_t	g_sv_gameFpsAllowIrregular;
+vmCvar_t	g_sv_rconUser;
 vmCvar_t	g_cm_checksumBsp;
 vmCvar_t	g_cm_checksumPak;
 vmCvar_t	g_cm_miniMapASCII;
@@ -567,6 +568,7 @@ static void	G_BitMaskCvarUpdatedMask(cvarTable_t* cvar);
 	{ &g_timeouttospec, "g_timeouttospec", "70", CVAR_ARCHIVE, 0, qfalse },
 	{ &g_timescale, "timescale", "", 0, 0, qtrue },
 	{ &g_sv_fps, "sv_fps", "100", 0, 0, qtrue },
+	{ &g_sv_rconUser, "rconUser", "", 0, 0, qfalse },
 	{ &g_sv_gameFps, "sv_gameFps", "100", 0, 0, qfalse },
 	{ &g_sv_gameFpsAllowIrregular, "sv_gameFpsAllowIrregular", "0", 0, 0, qfalse },
 	{ &g_cm_checksumBsp, "cm_checksumBsp", "0", 0, 0, qfalse },

@@ -49,6 +49,23 @@ typedef struct ipFilter_s
 static ipFilter_t	ipFilters[MAX_IPFILTERS];
 static int			numIPFilters;
 
+const char* G_ByRconUser(const char* normal) {
+	if (g_sv_rconUser.string[0] == '\0') {
+		return normal ? normal : "";
+	}
+	else {
+		return multiva(" by %s", g_sv_rconUser.string);
+	}
+}
+void G_PrintRconUser(const char* mask, qboolean onlyIfRcon) {
+	const char* msg;
+	if (g_sv_rconUser.string[0] == '\0' && onlyIfRcon) {
+		return;
+	}
+	msg = multiva(mask, g_sv_rconUser.string[0] == '\0' ? "admin" : g_sv_rconUser.string);
+	trap_SendServerCommand(-1, multiva("print \"%s\n\"", msg));
+}
+
 /*
 =================
 StringToFilter
@@ -171,7 +188,7 @@ static void Svcmd_UnpauseGame_f(void) {
 
 	level.unpauseTime = level.time + delay;	//when level.time hits this, unpause!
 
-	G_CenterPrint(-1, 0, "Game was unpaused by admin.", qtrue, qfalse, qtrue, NULL);
+	G_CenterPrint(-1, 0, multiva("Game was unpaused%s.", G_ByRconUser(" by admin")), qtrue, qfalse, qtrue, NULL);
 }
 
 static void Svcmd_Pausegame_f(void) {
@@ -180,7 +197,7 @@ static void Svcmd_Pausegame_f(void) {
 	}
 	trap_Cvar_Set(PAUSEGAME_CVARNAME, "1");
 	G_Printf("Paused game.\n");
-	G_CenterPrint(-1, 0, "Game was paused by admin.",qtrue,qfalse,qtrue,NULL);
+	G_CenterPrint(-1, 0, multiva("Game was paused%s.", G_ByRconUser(" by admin")),qtrue,qfalse,qtrue,NULL);
 }
 
 static void Svcmd_PauseToggle_f(void) {
@@ -219,6 +236,9 @@ static void AddIP( char *str )
 	
 	if (!StringToFilter (str, &ipFilters[i]))
 		ipFilters[i].compare = 0xffffffffu;
+
+	trap_SendServerCommand(-1, multiva("print \"IP range was added to banlist%s.\"",G_ByRconUser(" by admin")));
+	Com_Printf("Address added to ban list");
 
 	UpdateIPBans();
 }
@@ -596,7 +616,7 @@ static void Svcmd_ScrambleTeams_f(void)
 	trap_SendConsoleCommand(EXEC_APPEND, "map_restart 0\n");
 	level.restarted = qtrue;
 #endif
-	trap_SendServerCommand(-1, "print \"Teams were scrambled.\n\"");
+	trap_SendServerCommand(-1, multiva("print \"Teams were scrambled%s.\n\"", G_ByRconUser(NULL)));
 }
 
 
@@ -702,6 +722,7 @@ static void	Svcmd_Shuffle_f(void)
 
 	CalculateRanks();
 
+	G_PrintRconUser("Teams were shuffled by %s", qtrue);
 	trap_SendServerCommand(-1, "cp \"Shuffled teams.\"");
 }
 
@@ -741,16 +762,16 @@ static void Svcmd_LockUserinfo_f(void) {
 	if (level.clients[cl].sess.amflags & AMFLAG_LOCKEDNAME) {
 		level.clients[cl].sess.amflags &= ~AMFLAG_LOCKEDNAME;
 
-		G_Printf("Name is no longer locked for %s ^7(%d)\n", SHOWNAME(cl), cl);
-		trap_SendServerCommand(cl, "print \"Your name is no longer locked.\n\"");
+		G_Printf("Name is no longer locked for %s ^7(%d)%s\n", SHOWNAME(cl), cl, G_ByRconUser(NULL));
+		trap_SendServerCommand(cl, multiva("print \"Your name is no longer locked%s.\n\"", G_ByRconUser(NULL)));
 
 		ClientUserinfoChanged(cl);//, qfalse);
 	}
 	else {
 		level.clients[cl].sess.amflags |= AMFLAG_LOCKEDNAME;
 
-		G_Printf("Name was locked for %s ^7(%d)\n", SHOWNAME(cl), cl);
-		trap_SendServerCommand(cl, "print \"Your name has been locked.\n\"");
+		G_Printf("Name was locked for %s ^7(%d)%s\n", SHOWNAME(cl), cl, G_ByRconUser(NULL));
+		trap_SendServerCommand(cl, multiva("print \"Your name has been locked%s.\n\"", G_ByRconUser(NULL)));
 	}
 }
 
@@ -840,8 +861,8 @@ static void Svcmd_LockTeam_f(void) {
 			}
 
 			cl->sess.amflags |= AMFLAG_LOCKEDTEAM;
-			G_Printf("%s^7's team has been locked to %s.\n", SHOWNAME(clNum), G_TeamNameColoured(team));
-			trap_SendServerCommand(clNum,va("print \"Your team was locked to %s^7.\n\"", G_TeamNameColoured(team)));
+			G_Printf("%s^7's team has been locked to %s%s.\n", SHOWNAME(clNum), G_TeamNameColoured(team), G_ByRconUser(NULL));
+			trap_SendServerCommand(clNum,va("print \"Your team was locked to %s^7%s.\n\"", G_TeamNameColoured(team), G_ByRconUser(NULL)));
 			return;
 		}
 
@@ -850,14 +871,14 @@ static void Svcmd_LockTeam_f(void) {
 			cl->sess.amflags &= ~AMFLAG_LOCKEDTEAM;
 
 			trap_SendServerCommand(clNum,"print \"You can now change your team again.\n\"");
-			G_Printf("%s^7 (%d) ^7can now change his team again.\n", SHOWNAME(clNum), clNum);
+			G_Printf("%s^7 (%d) ^7can now change his team again%s.\n", SHOWNAME(clNum), clNum, G_ByRconUser(NULL));
 		}
 		else {
 			//Lock his team.
 			cl->sess.amflags |= AMFLAG_LOCKEDTEAM;
 
 			trap_SendServerCommand(clNum,"print \"Your team has been locked.\n\"");
-			G_Printf("%s^7 (%d) ^7can no longer change his team.\n", SHOWNAME(clNum), clNum);
+			G_Printf("%s^7 (%d) ^7can no longer change his team%s.\n", SHOWNAME(clNum), clNum, G_ByRconUser(NULL));
 		}
 
 		return;
@@ -869,12 +890,12 @@ static void Svcmd_LockTeam_f(void) {
 		if (!level.lockedTeams) {
 			level.lockedTeams |= (1 << TEAM_RED);
 			level.lockedTeams |= (1 << TEAM_BLUE);
-			G_Printf("Teams ^1RED ^7and ^4BLUE ^7were locked.\n");
+			G_Printf("Teams ^1RED ^7and ^4BLUE ^7were locked%s.\n", G_ByRconUser(NULL));
 		}
 		else {
 			level.lockedTeams &= ~(1 << TEAM_RED);
 			level.lockedTeams &= ~(1 << TEAM_BLUE);
-			G_Printf("Teams ^1RED ^7and ^4BLUE ^7were unlocked.\n");
+			G_Printf("Teams ^1RED ^7and ^4BLUE ^7were unlocked%s.\n", G_ByRconUser(NULL));
 		}
 		return;
 	}
@@ -895,11 +916,11 @@ static void Svcmd_LockTeam_f(void) {
 
 	if (level.lockedTeams & (1 << team)) {
 		level.lockedTeams &= ~(1 << team);
-		trap_SendServerCommand(-1, va("print \"%s ^7team was unlocked.\n\"", G_TeamNameColoured(team)));
+		trap_SendServerCommand(-1, va("print \"%s ^7team was unlocked%s.\n\"", G_TeamNameColoured(team), G_ByRconUser(NULL)));
 	}
 	else {
 		level.lockedTeams |= (1 << team);
-		trap_SendServerCommand(-1, va("print \"%s ^7team was locked.\n\"", G_TeamNameColoured(team)));
+		trap_SendServerCommand(-1, va("print \"%s ^7team was locked%s.\n\"", G_TeamNameColoured(team), G_ByRconUser(NULL)));
 	}
 }
 
@@ -962,7 +983,7 @@ static void Svcmd_ForceTeam_f(void) {
 			else if (!botsOnly)
 				SetTeam(ent, str);
 
-			trap_SendServerCommand(i, va("print \"Your team was forced to %s^7.\n\"", G_TeamNameColoured(team)));
+			trap_SendServerCommand(i, va("print \"Your team was forced to %s^7%s.\n\"", G_TeamNameColoured(team), G_ByRconUser(NULL)));
 		}
 
 		return;
@@ -1005,8 +1026,8 @@ static void Svcmd_ForceTeam_f(void) {
 		SetTeam(ent, str);
 
 
-	G_Printf("%s^7's (%d) team was forced to %s^7.\n", SHOWNAME(num), num, G_TeamNameColoured(i));
-	trap_SendServerCommand(num,va("print \"Your team was forced to %s^7.\n\"", G_TeamNameColoured(i)));
+	G_Printf("%s^7's (%d) team was forced to %s^7%s.\n", SHOWNAME(num), num, G_TeamNameColoured(i), G_ByRconUser(NULL));
+	trap_SendServerCommand(num,va("print \"Your team was forced to %s^7%s.\n\"", G_TeamNameColoured(i), G_ByRconUser(NULL)));
 }
 
 
@@ -1078,7 +1099,7 @@ static void Svcmd_ForceMode_f(void) {
 
 			ClientSetModeReal(ent,mode);
 
-			trap_SendServerCommand(i, va("print \"^3Your mode was forced to %s^7.\n\"", modeNames[mode].string));
+			trap_SendServerCommand(i, va("print \"^3Your mode was forced to %s^7%s.\n\"", modeNames[mode].string, G_ByRconUser(NULL)));
 		}
 
 		return;
@@ -1110,8 +1131,8 @@ static void Svcmd_ForceMode_f(void) {
 	ClientSetModeReal(ent, mode);
 
 
-	G_Printf("%s^7's (%d) team was forced to %s^7.\n", SHOWNAME(num), num, modeNames[i].string);
-	trap_SendServerCommand(num,va("print \"^3Your mode was forced to %s^7.\n\"", modeNames[i].string));
+	G_Printf("%s^7's (%d) team was forced to %s^7%s.\n", SHOWNAME(num), num, modeNames[i].string, G_ByRconUser(NULL));
+	trap_SendServerCommand(num,va("print \"^3Your mode was forced to %s^7%s.\n\"", modeNames[i].string, G_ByRconUser(NULL)));
 }
 
 /*
@@ -1212,12 +1233,12 @@ static void Svcmd_Mute_f(void) {
 
 		if (mute) {
 			if (pubonly)
-				trap_SendServerCommand(-1,va("print \"All %swere muted from talking except team chats.\n\"", extra));
+				trap_SendServerCommand(-1,va("print \"All %swere muted from talking except team chats%s.\n\"", extra,G_ByRconUser(NULL)));
 			else
-				trap_SendServerCommand(-1,va("print \"All %swere muted.\n\"", extra));
+				trap_SendServerCommand(-1,va("print \"All %swere muted%s.\n\"", extra,G_ByRconUser(NULL)));
 		}
 		else {
-			trap_SendServerCommand(-1,va("print \"All %swere unmuted.\n\"", extra));
+			trap_SendServerCommand(-1,va("print \"All %swere unmuted%s.\n\"", extra,G_ByRconUser(NULL)));
 		}
 
 		return;
@@ -1234,7 +1255,7 @@ static void Svcmd_Mute_f(void) {
 
 	if (level.clients[num].sess.amflags & newval) {
 		level.clients[num].sess.amflags &= ~(AMFLAG_MUTED_PUBONLY | AMFLAG_MUTED);
-		trap_SendServerCommand(-1, va("print \"%s ^7was unmuted.\n\"", level.clients[num].pers.netname));
+		trap_SendServerCommand(-1, va("print \"%s ^7was unmuted%s.\n\"", level.clients[num].pers.netname,G_ByRconUser(NULL)));
 	}
 	else {
 		//MUTE
@@ -1243,9 +1264,9 @@ static void Svcmd_Mute_f(void) {
 		level.clients[num].sess.amflags |= newval;
 
 		if (pubonly)
-			trap_SendServerCommand(-1, va("print \"%s ^7was muted, but can still talk in team chat.\n\"", level.clients[num].pers.netname));
+			trap_SendServerCommand(-1, va("print \"%s ^7was muted%s, but can still talk in team chat.\n\"", level.clients[num].pers.netname,G_ByRconUser(NULL)));
 		else
-			trap_SendServerCommand(-1, va("print \"%s ^7was muted.\n\"", level.clients[num].pers.netname));
+			trap_SendServerCommand(-1, va("print \"%s ^7was muted%s.\n\"", level.clients[num].pers.netname, G_ByRconUser(NULL)));
 	}
 }
 
@@ -1385,7 +1406,7 @@ static void Svcmd_KickClientNum_f(void) {
 		return;
 	}
 
-	trap_DropClient(num, "^7was kicked.");
+	trap_DropClient(num, multiva("^7was kicked%s.",G_ByRconUser(NULL)));
 }
 
 int G_GetNumPlaying(void) {
@@ -1446,7 +1467,7 @@ static void Svcmd_SwapTeams_f(void) {
 
 	}
 
-	trap_SendServerCommand(-1, "print \"Teams were swapped.\n\"");
+	trap_SendServerCommand(-1, multiva("print \"Teams were swapped%s.\n\"", G_ByRconUser(NULL)));
 }
 
 static void Svcmd_Poll_f(void) {
@@ -1972,6 +1993,7 @@ qboolean	ConsoleCommand( void ) {
 	char	cmd[MAX_TOKEN_CHARS];
 	int i;
 
+	trap_Cvar_Update(&g_sv_rconUser);
 	trap_Argv( 0, cmd, sizeof( cmd ) );
 
 	// check new servercmds

@@ -1708,6 +1708,8 @@ extern gentity_t *gJMSaberEnt;
 //
 // g_svcmds.c
 //
+const char* G_ByRconUser(const char* normal);
+void G_PrintRconUser(const char* mask, qboolean onlyIfRcon);
 qboolean	ConsoleCommand( void );
 void G_ProcessIPBans(void);
 qboolean G_FilterPacket (char *from);
@@ -2165,6 +2167,7 @@ extern	vmCvar_t	g_timescale;
 extern	vmCvar_t	g_sv_fps;
 extern	vmCvar_t	g_sv_gameFps;
 extern	vmCvar_t	g_sv_gameFpsAllowIrregular;
+extern	vmCvar_t	g_sv_rconUser;
 extern	vmCvar_t	g_cm_checksumBsp;
 extern	vmCvar_t	g_cm_checksumPak;
 extern	vmCvar_t	g_cm_miniMapASCII;

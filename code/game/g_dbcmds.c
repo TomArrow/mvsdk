@@ -2763,7 +2763,7 @@ static void G_CreateRunsTable() {
 			INDEX i_hidden (hidden), \
 			INDEX i_tmpRank (tmpRank), \
 			INDEX i_tmpLB (tmpLB), \
-			INDEX i_lbRank (tmpLB,i_tmpRank), \
+			INDEX i_lbRank (tmpLB,tmpRank), \
 			INDEX i_runtype (style,msec,jump,variant,runFlags) );"
 			RUNFLAGS(RUNFLAGSFUNC4)
 			//RUNFLAGS(RUNFLAGSFUNC5)
