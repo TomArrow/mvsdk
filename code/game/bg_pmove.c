@@ -4394,6 +4394,14 @@ void PM_FinishWeaponChange( void ) {
 	pm->ps->weapon = weapon;
 	pm->ps->weaponstate = WEAPON_RAISING;
 	pm->ps->weaponTime += 250;
+
+	if (pm->fastWeaponSwitches) {
+		// nwh seems to have done this when its mine switch fix is active.
+		// a side effect was for example that after switching from saber to mines,
+		// you could very quickly throw a mine instead of having a timeout window.
+		// people have grown to like it, so this feature reproduces it.
+		pm->ps->weaponTime = 0;
+	}
 }
 
 

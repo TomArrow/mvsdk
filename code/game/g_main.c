@@ -257,6 +257,7 @@ vmCvar_t	g_randomTipInterval;
 
 vmCvar_t	g_unlockRandom;
 vmCvar_t	g_mineSwitchFix;
+vmCvar_t	g_fastWeaponSwitches;
 vmCvar_t	g_mineCollisionFix;
 
 vmCvar_t	g_kickoffFix;
@@ -540,7 +541,8 @@ static void	G_BitMaskCvarUpdatedMask(cvarTable_t* cvar);
 	{ &g_unlockRandom, "g_unlockRandom", "0", CVAR_SYSTEMINFO | CVAR_ARCHIVE, 0, qtrue },
 	{ &g_mineSwitchFix, "g_mineSwitchFix", "0", CVAR_ARCHIVE, 0, qtrue, qfalse, NULL, { G_BitMaskCvarUpdated, (void*)&g_ttFlagsGp, "ttFlagsGp", TTFLAGS_GAMEPLAY_SERVERINFO_MINESWITCHFIX} },
 	{ &g_mineCollisionFix, "g_mineCollisionFix", "1", CVAR_ARCHIVE, 0, qtrue },
-	{ &g_kickoffFix, "g_kickoffFix", "1", CVAR_ARCHIVE, 0, qtrue, qfalse, NULL, { G_BitMaskCvarUpdated, (void*)&g_ttFlagsGp, "ttFlagsGp", TTFLAGS_GAMEPLAY_SERVERINFO_MINESWITCHFIX} },
+	{ &g_kickoffFix, "g_kickoffFix", "1", CVAR_ARCHIVE, 0, qtrue, qfalse, NULL, { G_BitMaskCvarUpdated, (void*)&g_ttFlagsGp, "ttFlagsGp", TTFLAGS_GAMEPLAY_SERVERINFO_KICKOFFFIX} },
+	{ &g_fastWeaponSwitches, "g_fastWeaponSwitches", "0", CVAR_ARCHIVE, 0, qtrue, qfalse, NULL, { G_BitMaskCvarUpdated, (void*)&g_ttFlagsGp, "ttFlagsGp", TTFLAGS_GAMEPLAY_SERVERINFO_FASTWEAPSWITCH} },
 
 	{ &g_crossServerChat, "g_crossServerChat", "2", CVAR_ARCHIVE, 0, qtrue}, // 1 = receive. 2 = need special say_cross cmd to allow sharing. 3 = share all
 	{ &g_crossServerDefragTimes, "g_crossServerDefragTimes", "2", CVAR_ARCHIVE, 0, qtrue}, // Share achieved defrag time prints across servers. 1 = receive. 2 = send

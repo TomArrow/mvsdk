@@ -2208,6 +2208,7 @@ extern	vmCvar_t	g_randomTipInterval;
 extern	vmCvar_t	g_unlockRandom;
 extern	vmCvar_t	g_mineSwitchFix;
 extern	vmCvar_t	g_mineCollisionFix;
+extern	vmCvar_t	g_fastWeaponSwitches;
 extern	vmCvar_t	g_kickoffFix;
 
 extern	vmCvar_t	g_crossServerChat;

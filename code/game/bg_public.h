@@ -70,6 +70,7 @@
 #define TTFLAGS_GAMEPLAY_SERVERINFO_KICKOFFFIX			(1<<1) 
 #define TTFLAGS_GAMEPLAY_SERVERINFO_GAMEPAUSED			(1<<2) 
 #define TTFLAGS_GAMEPLAY_SERVERINFO_PLAYERBUMPMASK		((1<<3)|(1<<4)) 
+#define TTFLAGS_GAMEPLAY_SERVERINFO_FASTWEAPSWITCH		(1<<5) 
 
 #define TTFLAGS_CLIENT_SHOWALLPLAYERSINCLUDINGMLBOTS	(1<<0)
 #define TTFLAGS_CLIENT_SUPPORTS_TTCMD					(1<<1) // "ttcmd" which other cmds can piggyback onto without showing client errors if the cmd isn't known
@@ -408,6 +409,7 @@ typedef struct {
 	qboolean		handleStrafebotSlopes;
 	int				unlockRandom;
 	qboolean		mineSwitchFix;
+	qboolean		fastWeaponSwitches; // this is a reproduced bug from NWH's mineswitch fix, e.g. allowing mines to be thrown more quickly after switching from saber
 	qboolean		highFpsFix;
 
 	int				playerBump; // preserve speed when bumping into players moving at high speed
