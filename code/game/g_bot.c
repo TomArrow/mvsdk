@@ -1359,7 +1359,7 @@ void Svcmd_AddBot_f( void ) {
 	trap_Argv( 5, altname, sizeof( altname ) );
 
 	G_AddBot( name, skill, team, delay, altname );
-	G_PrintRconUser("Bot was added by %s", qtrue);
+	G_PrintRconUser("Bot was added", qtrue);
 
 	// if this was issued during gameplay and we are playing locally,
 	// go ahead and load the bot's media immediately

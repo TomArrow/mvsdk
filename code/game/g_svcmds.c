@@ -57,13 +57,13 @@ const char* G_ByRconUser(const char* normal) {
 		return multiva(" by %s", g_sv_rconUser.string);
 	}
 }
-void G_PrintRconUser(const char* mask, qboolean onlyIfRcon) {
-	const char* msg;
+void G_PrintRconUser(const char* start, qboolean onlyIfRcon) {
+	const char* who;
 	if (g_sv_rconUser.string[0] == '\0' && onlyIfRcon) {
 		return;
 	}
-	msg = multiva(mask, g_sv_rconUser.string[0] == '\0' ? "admin" : g_sv_rconUser.string);
-	trap_SendServerCommand(-1, multiva("print \"%s\n\"", msg));
+	who = g_sv_rconUser.string[0] == '\0' ? "admin" : g_sv_rconUser.string;
+	trap_SendServerCommand(-1, multiva("print \"%s by %s\n\"", start, who));
 }
 
 /*
@@ -722,7 +722,7 @@ static void	Svcmd_Shuffle_f(void)
 
 	CalculateRanks();
 
-	G_PrintRconUser("Teams were shuffled by %s", qtrue);
+	G_PrintRconUser("Teams were shuffled", qtrue);
 	trap_SendServerCommand(-1, "cp \"Shuffled teams.\"");
 }
 

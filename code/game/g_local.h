@@ -1709,7 +1709,7 @@ extern gentity_t *gJMSaberEnt;
 // g_svcmds.c
 //
 const char* G_ByRconUser(const char* normal);
-void G_PrintRconUser(const char* mask, qboolean onlyIfRcon);
+void G_PrintRconUser(const char* start, qboolean onlyIfRcon);
 qboolean	ConsoleCommand( void );
 void G_ProcessIPBans(void);
 qboolean G_FilterPacket (char *from);
