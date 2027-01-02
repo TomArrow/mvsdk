@@ -328,7 +328,7 @@ void PlayerSnapshotUpdateBroadcasts() {
 }
 
 void PlayerSnapshotHackValues(qboolean saveState, int clientNum) {
-	gentity_t* ent = g_entities + clientNum; // right now the recipient is only used for solid value
+	gentity_t* ent = g_entities + clientNum; // right now the recipient is only used for solid value and nwh client fps stats
 	gentity_t* other;
 	gclient_t* ocl;
 	entityState_t* es;
@@ -343,7 +343,7 @@ void PlayerSnapshotHackValues(qboolean saveState, int clientNum) {
 
 	for (i = 0; i < level.num_entities; i++, backup++, mvEnt++) {
 		other = g_entities + i;
-		if (!other->r.linked || !other->inuse) {
+		if (!other->r.linked && other != ent || !other->inuse) {
 			continue;
 		}
 		es = &other->s;
@@ -413,11 +413,17 @@ void PlayerSnapshotHackValues(qboolean saveState, int clientNum) {
 			if (ocl->ps.saberMove >= LS_MOVE_MAX_DEFAULT) {
 				ocl->ps.saberMove = LS_READY;
 			}
-			if (ent->client->pers.nwh.flag && ocl->pers.fpsMeasure.lastCalculatedMsec) {
+			if (ent->client->pers.nwh.flag) {
+				int calculatedMsec = (g_entities+ocl->ps.clientNum)->client->pers.fpsMeasure.lastCalculatedMsec;
 				// extremely cringe... let nwh clients see fps in stat15
 				// yea this will cause inconsistencies between various demos, however i treat this value as absolute low priority,
 				// and im not willing to actually sacrifice stats[15] for it longterm, so this an acceptable evil for the time being
-				ocl->ps.stats[STAT_PLACEHOLDER4] = MAX(0, MIN(1000, 1000/ocl->pers.fpsMeasure.lastCalculatedMsec));
+				if (calculatedMsec) {
+					ocl->ps.stats[STAT_PLACEHOLDER4] = MAX(0, MIN(1000, 1000 / calculatedMsec));
+				}
+				else {
+					ocl->ps.stats[STAT_PLACEHOLDER4] = 0;
+				}
 			}
 			else {
 				ocl->ps.stats[STAT_PLACEHOLDER4] = 0;
