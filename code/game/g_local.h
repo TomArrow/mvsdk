@@ -2035,6 +2035,8 @@ extern	vmCvar_t	g_defragArenaAutoGen;
 extern	vmCvar_t	g_specAllEnts;
 extern	vmCvar_t	g_sv_specAllEnts;
 extern	vmCvar_t	g_snapPlayerPosAngles;
+extern	vmCvar_t	g_adjustSentryFireRate;
+extern	vmCvar_t	g_sentryPredictMovement;
 
 extern	vmCvar_t	g_arenaAutoGen;
 

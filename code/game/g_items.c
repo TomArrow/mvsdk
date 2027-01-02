@@ -550,6 +550,7 @@ void pas_fire( gentity_t *ent )
 //----------------------------------------------------------------
 {
 	vec3_t fwd, myOrg, enOrg;
+	float velocityShot = 2300;
 
 	VectorCopy(ent->r.currentOrigin, myOrg);
 	myOrg[2] += 24;
@@ -558,13 +559,74 @@ void pas_fire( gentity_t *ent )
 	enOrg[2] += 24;
 
 	VectorSubtract(enOrg, myOrg, fwd);
+
+	if (g_sentryPredictMovement.integer == 1) {
+		vec3_t enemyIn1Second;
+		float timeToReachNowPos;
+		float timeToReachIn1Second;
+		float perSecondTimeDelta;
+		float t;
+		vec3_t fwdIn1Second;
+		VectorAdd(enOrg,ent->enemy->client->ps.velocity,enemyIn1Second);
+		VectorSubtract(enemyIn1Second, myOrg, fwdIn1Second);
+		timeToReachNowPos = (VectorLength(fwd) - 16.0f) / velocityShot;
+		timeToReachIn1Second = (VectorLength(fwdIn1Second) - 16.0f) / velocityShot;
+		perSecondTimeDelta = timeToReachIn1Second - timeToReachNowPos;
+		// timetoreach(t) = timeToReachNowPos + perSecondTimeDelta * t
+		// timetoreach(t) must equal t
+		// t = timeToReachNowPos + perSecondTimeDelta * t
+		// t - perSecondTimeDelta * t = timeToReachNowPos
+		// t * (1 - perSecondTimeDelta) = timeToReachNowPos
+		// t = timeToReachNowPos / (1 - perSecondTimeDelta);
+		if (perSecondTimeDelta < 1.0f) { // only reachable if he doesnt move away faster than our shot can travel
+			t = timeToReachNowPos / (1.0f - perSecondTimeDelta);
+
+		}
+		else {
+			t = 10.0f; // let's just say 10 seconds into future. it's not accurate, since technically he is impossible to reach, but whatever
+		}
+		VectorMA(enOrg, t, ent->enemy->client->ps.velocity, enOrg);
+		VectorSubtract(enOrg, myOrg, fwd);
+	}
+	else if (g_sentryPredictMovement.integer == 2) {
+		vec3_t enVel;
+		float t,t2;
+		VectorCopy(ent->enemy->client->ps.velocity, enVel);
+		t = -(sqrt((fwd[0] * fwd[0] + fwd[1] * fwd[1] + fwd[2] * fwd[2]) * (-enVel[0] * enVel[0] - enVel[1] * enVel[1] - enVel[2] * enVel[2] + velocityShot * velocityShot) + (fwd[0] * enVel[0] + fwd[1] * enVel[1] + fwd[2] * enVel[2]) * (fwd[0] * enVel[0] + fwd[1] * enVel[1] + fwd[2] * enVel[2])) + fwd[0] * enVel[0] + fwd[1] * enVel[1] + fwd[2] * enVel[2]) / (enVel[0] * enVel[0] + enVel[1] * enVel[1] + enVel[2] * enVel[2] - velocityShot * velocityShot);
+		t2 = -(-sqrt((fwd[0] * fwd[0] + fwd[1] * fwd[1] + fwd[2] * fwd[2]) * (-enVel[0] * enVel[0] - enVel[1] * enVel[1] - enVel[2] * enVel[2] + velocityShot * velocityShot) + (fwd[0] * enVel[0] + fwd[1] * enVel[1] + fwd[2] * enVel[2]) * (fwd[0] * enVel[0] + fwd[1] * enVel[1] + fwd[2] * enVel[2])) + fwd[0] * enVel[0] + fwd[1] * enVel[1] + fwd[2] * enVel[2]) / (enVel[0] * enVel[0] + enVel[1] * enVel[1] + enVel[2] * enVel[2] - velocityShot * velocityShot);
+		if (fpclassify(t) == FP_NAN) {
+			if (fpclassify(t2) == FP_NAN) {
+				t = t2 = 10.0f;
+			}
+			else {
+				t = t2;
+			}
+		}
+		
+		if (t < 0 && t2 > 0) {
+			t = t2;
+		}
+		else if (t > 0 && t2 > 0 && t2 < t) {
+			t = t2;
+		}
+
+		if (t < 0) {
+			t = 10.0f;
+		}
+
+		VectorMA(enOrg, t, enVel, enOrg);
+		VectorSubtract(enOrg, myOrg, fwd);
+	}
+
 	VectorNormalize(fwd);
 	
-	myOrg[0] += fwd[0]*16;
-	myOrg[1] += fwd[1]*16;
-	myOrg[2] += fwd[2]*16;
+	if(g_sentryPredictMovement.integer != 2){
+		myOrg[0] += fwd[0]*16;
+		myOrg[1] += fwd[1]*16;
+		myOrg[2] += fwd[2]*16;
+	}
 
-	WP_FireTurretMissile(&g_entities[ent->boltpoint3], myOrg, fwd, qfalse, 10, 2300, MOD_SENTRY, ent );
+	WP_FireTurretMissile(&g_entities[ent->boltpoint3], myOrg, fwd, qfalse, 10, velocityShot, MOD_SENTRY, ent );
 
 	G_RunObject(ent);
 }
@@ -828,7 +890,10 @@ void pas_think( gentity_t *ent )
 		return;
 	}
 
-	ent->nextthink = level.time + FRAMETIME;
+	ent->nextthink = level.time + FRAMETIME; 
+	if (g_adjustSentryFireRate.integer != 200 && ent->attackDebounceTime >= level.time && ent->nextthink > ent->attackDebounceTime + 1) {
+		ent->nextthink = ent->attackDebounceTime + 1;
+	}
 
 	if ( ent->enemy )
 	{
@@ -947,7 +1012,10 @@ void pas_think( gentity_t *ent )
 		{
 			pas_fire( ent );
 			ent->s.fireflag = 1;
-			ent->attackDebounceTime = level.time + 200;
+			ent->attackDebounceTime = level.time + g_adjustSentryFireRate.integer;
+			if (g_adjustSentryFireRate.integer != 200 && ent->nextthink > ent->attackDebounceTime + 1) {
+				ent->nextthink = ent->attackDebounceTime + 1;
+			}
 		}
 		else
 		{

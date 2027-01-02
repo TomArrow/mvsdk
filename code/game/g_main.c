@@ -64,6 +64,8 @@ vmCvar_t	g_defragArenaAutoGen;
 vmCvar_t	g_specAllEnts;
 vmCvar_t	g_sv_specAllEnts;
 vmCvar_t	g_snapPlayerPosAngles;
+vmCvar_t	g_adjustSentryFireRate;
+vmCvar_t	g_sentryPredictMovement;
 
 vmCvar_t	g_arenaAutoGen;
 
@@ -364,6 +366,8 @@ static void	G_BitMaskCvarUpdatedMask(cvarTable_t* cvar);
 	{ &g_specAllEnts, "g_specAllEnts", "1", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qfalse  }, // mod-side cheaper version of sv_specallents. will only work for free floating spectators
 	{ &g_sv_specAllEnts, "sv_specAllEnts", "", 0, 0, qfalse  }, // inform us of sv_specAllEnts if exists.
 	{ &g_snapPlayerPosAngles, "g_snapPlayerPosAngles", "0", CVAR_ARCHIVE, 0, qfalse  }, // serverside pos/angle snapping
+	{ &g_adjustSentryFireRate, "g_adjustSentryFireRate", "200", CVAR_ARCHIVE, 0, qtrue  }, 
+	{ &g_sentryPredictMovement, "g_sentryPredictMovement", "0", CVAR_ARCHIVE, 0, qtrue  },
 
 #ifdef G2_COLLISION_ENABLED
 	{ &g_saberGhoul2Collision, "g_saberGhoul2Collision", "0", 0, 0, qtrue  },
