@@ -275,6 +275,7 @@ typedef struct antiLoopState_s {
 typedef struct fpsMeasure_s {
 	short frameTimes[MAX_FPSMEASURE_FRAMECOUNT];
 	int index;
+	int lastCalculatedMsec;
 } fpsMeasure_t;
 
 typedef enum pbFlags_s { // bit flags

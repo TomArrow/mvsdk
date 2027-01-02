@@ -214,6 +214,7 @@ typedef struct playerSnapshotBackupValues_s {
 	int saberMove;
 	int saberMovePS;
 	int pmfFollowPS;
+	int stats15;
 	//int event;
 	//int	trTime;
 	vec3_t	psMoverOldPos;
@@ -400,6 +401,7 @@ void PlayerSnapshotHackValues(qboolean saveState, int clientNum) {
 			ocl = other->client;
 			
 			if (saveState) { 
+				backup->stats15 = ocl->ps.stats[STAT_PLACEHOLDER4];
 				backup->saberMovePS = ocl->ps.saberMove;
 				backup->pmfFollowPS = ocl->ps.pm_flags & PMF_FOLLOW;
 				VectorCopy(ocl->ps.origin, backup->psMoverOldPos);
@@ -410,6 +412,15 @@ void PlayerSnapshotHackValues(qboolean saveState, int clientNum) {
 			}
 			if (ocl->ps.saberMove >= LS_MOVE_MAX_DEFAULT) {
 				ocl->ps.saberMove = LS_READY;
+			}
+			if (ent->client->pers.nwh.flag) {
+				// extremely cringe... let nwh clients see fps in stat15
+				// yea this will cause inconsistencies between various demos, however i treat this value as absolute low priority,
+				// and im not willing to actually sacrifice stats[15] for it longterm, so this an acceptable evil for the time being
+				ocl->ps.stats[STAT_PLACEHOLDER4] = MAX(0, MIN(1000, 1000/ocl->pers.fpsMeasure.lastCalculatedMsec));
+			}
+			else {
+				ocl->ps.stats[STAT_PLACEHOLDER4] = 0;
 			}
 		}
 	}
@@ -444,6 +455,7 @@ void PlayerSnapshotRestoreValues() {
 		//}
 		if (other->client) {
 			cl = other->client;
+			cl->ps.stats[STAT_PLACEHOLDER4] = backup->stats15;
 			cl->ps.saberMove = backup->saberMovePS;
 			cl->ps.pm_flags = (cl->ps.pm_flags & ~PMF_FOLLOW) | backup->pmfFollowPS;
 			VectorCopy(backup->psMoverOldPos, cl->ps.origin);

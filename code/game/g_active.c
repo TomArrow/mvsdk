@@ -1732,7 +1732,7 @@ void UpdateClientPastFpsStats(gentity_t* ent, int msec) {
 
 	fpsMeasure->frameTimes[fpsMeasure->index++ % MAX_FPSMEASURE_FRAMECOUNT] = msec;
 	if (fpsMeasure->index < MAX_FPSMEASURE_FRAMECOUNT) return;
-	if (ent->client->sess.raceMode && ent->client->pers.raceStartCommandTime) {
+	{
 		int i;
 		int total = 0, totalShort = 0;
 		int guess, guessShort;
@@ -1750,8 +1750,12 @@ void UpdateClientPastFpsStats(gentity_t* ent, int msec) {
 			// short sequences are more dynamic but have an error rate above 0%, up to 5% typically (assuming stable-ish framerate in client again)
 			// When we compare the long and short average, we reduce the overall error rate to something like 0.1-0.2% per fps toggle.
 			// We lose some samples that might have been good but false readings are significantly reduced.
-			ent->client->pers.stats.fpsStats.msecCounts[fpsTableMsecToIndex[MAX(0, MIN(FPSTABLE_OVERFLOW_MSECVALUE, guess))]]++;
-			ent->client->pers.stats.fpsStats.totalCount++;
+			fpsMeasure->lastCalculatedMsec = guess;
+			stats->bolt2 = MAX(0, MIN(FPSTABLE_OVERFLOW_MSECVALUE, guess));
+			if (ent->client->sess.raceMode && ent->client->pers.raceStartCommandTime) {
+				ent->client->pers.stats.fpsStats.msecCounts[fpsTableMsecToIndex[MAX(0, MIN(FPSTABLE_OVERFLOW_MSECVALUE, guess))]]++;
+				ent->client->pers.stats.fpsStats.totalCount++;
+			}
 		}
 	}
 

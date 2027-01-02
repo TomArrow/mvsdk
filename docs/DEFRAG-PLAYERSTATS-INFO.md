@@ -61,7 +61,7 @@ netField_t	entityStateFields15[] =
 	{ NETF(pos.trType), 8 },
 	{ NETF(eFlags), 32 }, // playerFlags PF_etc, e.g. PF_RENDER_ZCOMP for q2
 	{ NETF(bolt1), 8 }, // movementstyle
-	{ NETF(bolt2), GENTITYNUM_BITS },
+	{ NETF(bolt2), GENTITYNUM_BITS }, // measured fps guess
 	{ NETF(trickedentindex), 16 }, // array of 4 past fps values //See note in PSF
 	{ NETF(trickedentindex2), 16 }, // array of 4 past fps values
 	{ NETF(trickedentindex3), 16 }, // array of 4 past fps values
